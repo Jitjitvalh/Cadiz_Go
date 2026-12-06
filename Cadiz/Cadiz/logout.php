@@ -24,5 +24,5 @@ if (strpos(strtolower($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json') !== fa
     exit;
 }
 
-header('Location: Index.php');
+header('Location: index.php');
 exit;

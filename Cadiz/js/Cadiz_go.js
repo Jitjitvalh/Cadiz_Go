@@ -4,7 +4,7 @@
         logoutChannel = new BroadcastChannel('cadizgo-session');
         logoutChannel.addEventListener('message', function (event) {
             if (event.data === 'logged-out') {
-                window.location.replace('Index.php');
+                window.location.replace('index.php');
             }
         });
     }
@@ -29,7 +29,7 @@
                 .then(function (data) {
                     if (!data.success) throw new Error('Logout failed.');
                     if (logoutChannel) logoutChannel.postMessage('logged-out');
-                    window.location.replace('Index.php');
+                    window.location.replace('index.php');
                 })
                 .catch(function () {
                     window.location.replace('logout.php');
