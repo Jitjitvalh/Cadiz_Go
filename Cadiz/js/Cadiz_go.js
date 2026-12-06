@@ -346,7 +346,26 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('notification-btn')?.addEventListener('click', function () { showToast('View your device location on the map.'); });
-    document.getElementById('voiceMock')?.addEventListener('click', function () { showToast('Voice search is not available yet.'); });
+    document.getElementById('voiceMock')?.addEventListener('click', function () {
+        var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) { showToast('Voice search is not supported by this browser.'); return; }
+        var input = document.getElementById('homeSearch');
+        var recognition = new Recognition();
+        recognition.lang = 'en-PH';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        showToast('Listening... say a place name.');
+        recognition.onresult = function (event) {
+            var text = event.results[0][0].transcript.replace(/[.?!]+$/, '').trim();
+            if (!text) return;
+            input.value = text;
+            input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', bubbles: true }));
+        };
+        recognition.onerror = function (event) {
+            showToast(event.error === 'not-allowed' ? 'Microphone permission is blocked.' : 'Could not hear you. Try again.');
+        };
+        try { recognition.start(); } catch (err) { }
+    });
     document.getElementById('homeSearch').addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             var q = e.target.value.toLowerCase();
