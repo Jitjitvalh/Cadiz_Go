@@ -186,31 +186,24 @@ function distanceFromCadizPlazaKm($lat, $lng) {
 }
 
 function formatBotLandmark($landmark) {
-    $location = !empty($landmark['barangay'])
-        ? 'Barangay ' . $landmark['barangay'] . ', Cadiz City'
+    $address = !empty($landmark['barangay'])
+        ? 'Barangay ' . $landmark['barangay'] . ', Cadiz City, Negros Occidental'
         : 'Cadiz City, Negros Occidental';
-    $coordinates = number_format((float)$landmark['lat'], 5) . ', ' .
-        number_format((float)$landmark['lng'], 5);
-    $description = trim((string)$landmark['description']);
-    if ($description === '') $description = 'No description is available yet.';
-
     $distance = number_format(distanceFromCadizPlazaKm($landmark['lat'], $landmark['lng']), 1);
-    return $landmark['name'] . ': ' . $description .
-        ' Location: ' . $location . ' (coordinates: ' . $coordinates . '). About ' . $distance .
-        ' km from Cadiz City Plaza (straight-line estimate).';
+    return $landmark['name'] . "\nAddress: " . $address . "\nDistance: about " . $distance . ' km from Cadiz City Plaza';
 }
 
 function getBotReply($msg, PDO $pdo) {
     $m = strtolower($msg);
 
     if (preg_match('/\b(hello|hi|hey|good morning|good afternoon|good evening|howdy|greetings|kamusta|maayong)\b/', $m))
-        return 'Hello! I can share details, location, and estimated distance for places in Cadiz City. What place or type of destination are you looking for?';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(thank|thanks|salamat|thank you)\b/', $m))
-        return 'You\'re welcome! Ask me about a place to get its description, location, and estimated distance from Cadiz City Plaza.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(how are you|how are you doing|kamusta|okay ka)\b/', $m))
-        return 'I\'m ready to help you explore Cadiz City. What place are you looking for?';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     $landmarks = $pdo->query(
         'SELECT name, barangay, description, lat, lng, category FROM landmarks ORDER BY CHAR_LENGTH(name) DESC'
@@ -229,8 +222,7 @@ function getBotReply($msg, PDO $pdo) {
 
     foreach ($landmarks as $landmark) {
         if (stripos($searchText, strtolower($landmark['name'])) !== false) {
-            return formatBotLandmark($landmark) .
-                ' Open the Map tab and choose this place to view its route.';
+            return formatBotLandmark($landmark);
         }
     }
 
@@ -252,7 +244,7 @@ function getBotReply($msg, PDO $pdo) {
             if ($matches) {
                 $details = array_map('formatBotLandmark', array_slice($matches, 0, 5));
                 return implode("\n\n", $details) .
-                    "\n\nDistances are straight-line estimates from Cadiz City Plaza; actual travel routes may be longer. Open the Map tab to view routes.";
+                    "\n\nDistances are straight-line estimates.";
             }
         }
     }
@@ -264,23 +256,23 @@ function getBotReply($msg, PDO $pdo) {
         });
         return "Here are nearby places, measured from Cadiz City Plaza:\n\n" .
             implode("\n\n", array_map('formatBotLandmark', array_slice($landmarks, 0, 5))) .
-            "\n\nThese are straight-line estimates, not road distances. Open the Map tab to view routes.";
+            "\n\nDistances are straight-line estimates.";
     }
 
     if (preg_match('/\b(cadiz city|cadiz|cadizgo)\b/', $m))
-        return 'Cadiz City is a coastal city in Negros Occidental, Philippines. Ask me about a specific place or a category such as beaches, historical spots, food, or shopping to get descriptions, locations, and estimated distances.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(route|direction|navigate|how to get|way|map)\b/', $m))
-        return 'Open the Map tab, find your destination, then select it to view a route. The distances I provide are straight-line estimates from Cadiz City Plaza, so actual travel routes may be longer.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(weather|climate|best time|season|when to visit)\b/', $m))
-        return 'The best time to visit Cadiz City is during the dry season, from November to May. Ask me about a destination to see its description, location, and estimated distance.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(admin|agent|human|real person|talk to|staff)\b/', $m))
-        return 'Our admin team monitors this chat and will reply when available. I can also give you place descriptions, locations, and estimated distances.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
     if (preg_match('/\b(feature|app|how to use|help|tutorial|guide)\b/', $m))
-        return 'Ask me for a place name or category—such as Lakawon, beaches, food, or shopping—and I can give you descriptions, locations, and estimated distances from Cadiz City Plaza. Open the Map tab to view routes.';
+        return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 
-    return 'I can help with place descriptions, locations, and estimated distances from Cadiz City Plaza. Try asking about a place by name, or ask about beaches, historical spots, food, shopping, or nearby places.';
+    return 'I can only answer the address of a place and how many km it is from Cadiz City Plaza. Type a place name, for example Patag Beach.';
 }
