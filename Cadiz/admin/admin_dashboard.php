@@ -229,7 +229,7 @@ function renderStars($rating) {
     <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <link rel="stylesheet" href="../css/admin_dashboard.css">
-    <link rel="icon" href="../cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
+    <link rel="icon" href="../Cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../Cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
 </head>
 <body>
 

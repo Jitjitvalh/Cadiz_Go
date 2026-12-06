@@ -18,13 +18,13 @@ if (isset($_SESSION['admin_id']) && !empty($_SESSION['admin_id'])) {
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
   <link rel="stylesheet" href="../css/admin_login.css">
-  <link rel="icon" href="../cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
+  <link rel="icon" href="../Cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../Cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
 </head>
 <body>
   <div class="auth-card">
     <div class="brand">
       <div class="logo-image">
-        <img src="../cadiz/logo/CGO LOGO.png" alt="Cadiz Go Logo">
+        <img src="../Cadiz/logo/CGO LOGO.png" alt="Cadiz Go Logo">
       </div>
       <div class="system-title">Cadiz<span>Go</span></div>
       <div class="subtitle"><i class="fas fa-lock"></i> Administrator Access</div>

@@ -81,7 +81,7 @@ if ($backSource === 'category' && $backCategory !== '') {
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../css/admin_dashboard.css">
-    <link rel="icon" href="../cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
+    <link rel="icon" href="../Cadiz/logo/CGO%20LOGO.png?v=<?php echo filemtime(__DIR__ . '/../Cadiz/logo/CGO LOGO.png'); ?>" type="image/png">
 </head>
 <body>
     <div class="overlay" id="overlay"></div>
