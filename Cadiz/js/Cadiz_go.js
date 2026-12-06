@@ -346,7 +346,26 @@
         if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
     document.getElementById('notification-btn')?.addEventListener('click', function () { showToast('View your device location on the map.'); });
-    document.getElementById('voiceMock')?.addEventListener('click', function () { showToast('Voice search is not available yet.'); });
+    document.getElementById('voiceMock')?.addEventListener('click', function () {
+        var Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!Recognition) { showToast('Voice search is not supported by this browser.'); return; }
+        var input = document.getElementById('homeSearch');
+        var recognition = new Recognition();
+        recognition.lang = 'en-PH';
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        showToast('Listening... say a place name.');
+        recognition.onresult = function (event) {
+            var text = event.results[0][0].transcript.replace(/[.?!]+$/, '').trim();
+            if (!text) return;
+            input.value = text;
+            input.dispatchEvent(new KeyboardEvent('keypress', { key: 'Enter', bubbles: true }));
+        };
+        recognition.onerror = function (event) {
+            showToast(event.error === 'not-allowed' ? 'Microphone permission is blocked.' : 'Could not hear you. Try again.');
+        };
+        try { recognition.start(); } catch (err) { }
+    });
     document.getElementById('homeSearch').addEventListener('keypress', function (e) {
         if (e.key === 'Enter') {
             var q = e.target.value.toLowerCase();
@@ -662,11 +681,11 @@
     }
     function resolveDestinationAddress(destination) {
         var coordinateKey = Number(destination.lat).toFixed(5) + ',' + Number(destination.lng).toFixed(5);
-        if (coordinateKey === destinationAddressCoordinates) return;
+        if (coordinateKey === destinationAddressCoordinates) return Promise.resolve(destinationAddress);
         destinationAddressCoordinates = coordinateKey;
         var requestId = ++destinationAddressRequest;
         destinationAddress = '';
-        fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
+        return fetch('https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='
             + encodeURIComponent(destination.lat) + '&lon='
             + encodeURIComponent(destination.lng) + '&zoom=18')
             .then(function (response) {
@@ -674,7 +693,7 @@
                 return response.json();
             })
             .then(function (geo) {
-                if (requestId !== destinationAddressRequest || !activeRouteDestination) return;
+                if (requestId !== destinationAddressRequest || !activeRouteDestination) return '';
                 var address = geo && geo.address ? geo.address : {};
                 var addressParts = [
                     [address.house_number, address.road].filter(Boolean).join(' '),
@@ -685,13 +704,12 @@
                 destinationAddress = addressParts.length
                     ? addressParts.join(', ')
                     : (geo && geo.display_name ? geo.display_name.split(',').slice(0, 4).join(',').trim() : '');
-                if (destinationAddress) {
-                    speakRouteMessage('The destination address is ' + destinationAddress + '.');
-                }
+                return destinationAddress;
             })
             .catch(function (error) {
-                if (requestId !== destinationAddressRequest) return;
+                if (requestId !== destinationAddressRequest) return '';
                 console.warn('Could not resolve destination address:', error);
+                return '';
             });
     }
     function updateSpokenRouteGuidance(position) {
@@ -1320,7 +1338,7 @@
                     nextDistanceAnnouncement = remainingRouteDistance > 1000
                         ? Math.floor((remainingRouteDistance - 1) / 1000) * 1000 : 500;
                 }
-                resolveDestinationAddress(routeDest);
+                var addressLookup = resolveDestinationAddress(routeDest);
                 lastRoutedStart = routeStart;
                 saveRouteState(routeStart, routeDest, activeRouteName);
                 setClearRouteButtonVisible(true);
@@ -1330,9 +1348,25 @@
                     var firstInstruction = activeRouteInstructions.find(function (instruction) {
                         return instruction && instruction.text;
                     });
-                    speakRouteMessage('Route to ' + activeRouteName + '. You have about '
-                        + formatRouteDistance(route.summary.totalDistance) + ' remaining.'
-                        + (firstInstruction ? ' ' + firstInstruction.text + '.' : ''));
+                    var routeRoads = [];
+                    activeRouteInstructions.forEach(function (instruction) {
+                        var road = instruction && instruction.road ? String(instruction.road).trim() : '';
+                        if (road && routeRoads.indexOf(road) === -1) routeRoads.push(road);
+                    });
+                    var routeDistanceText = formatRouteDistance(route.summary.totalDistance);
+                    var announcedRouteDest = routeDest;
+                    Promise.race([
+                        addressLookup,
+                        new Promise(function (resolve) { setTimeout(function () { resolve(''); }, 4000); })
+                    ]).then(function (addr) {
+                        if (activeRouteDestination !== announcedRouteDest) return;
+                        addr = addr || destinationAddress;
+                        speakRouteMessage('Route to ' + activeRouteName
+                            + (addr ? ', address: ' + addr : '') + '. '
+                            + 'The distance is about ' + routeDistanceText + '.'
+                            + (routeRoads.length ? ' Your route goes through ' + routeRoads.slice(0, 4).join(', then ') + '.' : '')
+                            + (firstInstruction ? ' First, ' + firstInstruction.text + '.' : ''));
+                    });
                     hasShownRoute = true;
                 }
                 updateSpokenRouteGuidance(L.latLng(userLatLng.lat, userLatLng.lng));
@@ -3508,4 +3542,4 @@
 
     restoreSavedScreen();
     showToast('Welcome to CADIZGO.');
-})();
+})();
