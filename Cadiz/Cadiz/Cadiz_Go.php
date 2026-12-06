@@ -294,7 +294,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 );
                 $categoryStmt->execute([$place_name]);
                 $placeCategory = $categoryStmt->fetchColumn();
-                if (in_array($placeCategory, ['emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety', 'historical', 'heritage', 'cultural', 'culture', 'historical & cultural heritage'], true)) {
+                if (in_array($placeCategory, ['emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety'], true)) {
                     http_response_code(400);
                     echo json_encode(['success' => false, 'message' => 'Emergency and safety services cannot be rated.']);
                     exit;
