@@ -1,0 +1,38 @@
+{
+	admin off
+	persist_config off
+	auto_https off
+
+	{$CADDY_GLOBAL_OPTIONS}
+
+	log {
+		format json
+		output stderr
+		level INFO
+	}
+
+	frankenphp {
+		{$FRANKENPHP_CONFIG}
+	}
+}
+
+{$CADDY_EXTRA_CONFIG}
+
+:{$PORT:80} {
+	root * /app
+
+	encode zstd br gzip
+
+	# Paths are case-sensitive on Linux: send /cadiz to the real /Cadiz/ folder.
+	@lowercaseCadiz path_regexp lc ^/cadiz(/.*)?$
+	redir @lowercaseCadiz /Cadiz{re.lc.1} 308
+
+	file_server {
+		hide .git
+		hide .env*
+	}
+
+	{$CADDY_SERVER_EXTRA_DIRECTIVES}
+
+	php_server
+}
