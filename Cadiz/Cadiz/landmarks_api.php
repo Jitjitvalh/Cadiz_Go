@@ -105,7 +105,7 @@ if ($action === 'list') {
                     COUNT(f.id) AS reviews
                  FROM landmarks l
                  LEFT JOIN $feedbackTableSql f ON LOWER(TRIM(f.place_name)) = LOWER(TRIM(l.name))
-                    AND LOWER(TRIM(l.category)) NOT IN ('emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety', 'historical', 'heritage', 'cultural', 'culture', 'historical & cultural heritage')
+                    AND LOWER(TRIM(l.category)) NOT IN ('emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety')
                  GROUP BY l.id
                  ORDER BY l.id ASC"
             );

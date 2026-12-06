@@ -378,7 +378,7 @@
     var currentModalId = null;
     var imageModal = document.getElementById('imageModal');
     function isEmergencyCategory(category) {
-        return ['emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety', 'historical', 'heritage', 'cultural', 'culture', 'historical & cultural heritage']
+        return ['emergency_safety', 'emergency & safety', 'emergency and safety', 'emergency', 'safety']
             .indexOf(String(category || '').trim().toLowerCase()) !== -1;
     }
 
